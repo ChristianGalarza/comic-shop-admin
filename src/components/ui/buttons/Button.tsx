@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import styles from "./button.module.scss"
+import styles from "./button.module.scss";
 
 type ButtonVariant = "primary" | "secondary" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
@@ -11,17 +11,20 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
 }
 
+export const buttonClass = (
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
+) => `${styles.button} ${styles[variant]} ${styles[size]}`;
+
 export default function Button({
   label,
-  variant = "primary",
-  size = "md",
+  variant,
+  size,
+  type = "button",
   ...props
 }: ButtonProps) {
   return (
-    <button
-      className={`${styles.button} ${styles[variant]} ${styles[size]}`}
-      {...props}
-    >
+    <button type={type} className={buttonClass(variant, size)} {...props}>
       {label}
     </button>
   );

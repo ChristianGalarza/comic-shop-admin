@@ -1,11 +1,12 @@
-export class HttpResponse<T = any> {
-  success!: boolean;
-  message!: string;
-  data!: T;
+export interface HttpResponse<T> {
+  success: true;
+  message: string;
+  data: T;
+}
 
-  constructor(success: boolean, message: string, data: T) {
-    this.success = success;
-    this.message = message;
-    this.data = data;
-  }
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
