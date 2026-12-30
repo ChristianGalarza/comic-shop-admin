@@ -6,11 +6,11 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/buttons/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useNotify } from "@/components/ui/Notices";
-import { isPreorder } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { CONDITION_LABELS } from "@/lib/labels";
 import { formatMoney } from "@/lib/money";
 import type { AdminProduct, AdminVariant } from "@/types/Product";
+import { STOCK_LABELS, stockMode } from "../stockMode";
 import VariantForm from "./VariantForm";
 import VariantImages from "./VariantImages";
 
@@ -25,7 +25,6 @@ export default function VariantsSection({
   const notify = useNotify();
   const updateVariant = useUpdateVariant();
   const deleteVariant = useDeleteVariant();
-  const preorder = isPreorder(product.releaseDate);
   const isOnlyVariant = product.variants.length === 1;
 
   const toggleActive = ({ id, name, active }: AdminVariant) =>
@@ -66,11 +65,7 @@ export default function VariantsSection({
       {editing === "new" && (
         <article className="rounded-2xl bg-white p-4 shadow-xl sm:p-8">
           <h3 className="mb-4 text-lg font-bold">Nueva variante</h3>
-          <VariantForm
-            productId={product.id}
-            isPreorder={preorder}
-            onClose={() => setEditing(null)}
-          />
+          <VariantForm product={product} onClose={() => setEditing(null)} />
         </article>
       )}
 
@@ -88,14 +83,13 @@ export default function VariantsSection({
           </div>
           {editing === variant.id ? (
             <VariantForm
-              productId={product.id}
+              product={product}
               variant={variant}
-              isPreorder={preorder}
               onClose={() => setEditing(null)}
             />
           ) : (
             <>
-              <VariantSummary variant={variant} isPreorder={preorder} />
+              <VariantSummary variant={variant} product={product} />
               <div className="flex flex-wrap gap-2">
                 <Button
                   label="Editar"
@@ -152,17 +146,22 @@ export default function VariantsSection({
 
 function VariantSummary({
   variant,
-  isPreorder,
+  product,
 }: {
   variant: AdminVariant;
-  isPreorder: boolean;
+  product: AdminProduct;
 }) {
+  const mode = stockMode(product, variant.openPreorder);
+  const isOnDemand =
+    mode === "EXTRAS" &&
+    product.preorderClosesAt !== null &&
+    Date.parse(product.preorderClosesAt) > Date.now();
   const rows = [
     ["SKU", variant.sku],
     ["Precio", formatMoney(variant.priceCents)],
-    [isPreorder ? "Cupo de preventa" : "Stock", variant.stock],
+    [STOCK_LABELS[mode], variant.stock],
     ["Apartado", variant.reserved],
-    ["Disponible", variant.available],
+    ["Disponible", isOnDemand ? "Sin límite hasta el corte" : variant.available],
     ["Condición", CONDITION_LABELS[variant.condition]],
     ["Grado", variant.grade],
     ["Artista de portada", variant.coverArtist?.name],

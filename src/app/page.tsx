@@ -6,6 +6,7 @@ import { Suspense, useEffect } from "react";
 import Button, { buttonClass } from "@/components/ui/buttons/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { inputClass } from "@/components/ui/Field";
+import Pagination from "@/components/ui/Pagination";
 import { useProducts } from "./hooks/useProducts";
 import ProductsTable from "./products/ProductsTable";
 
@@ -81,26 +82,11 @@ function ProductList() {
       {data && data.items.length > 0 && (
         <>
           <ProductsTable products={data.items} />
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button
-              label="Anterior"
-              variant="secondary"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => router.push(listUrl(q, page - 1))}
-            />
-            <span className="text-sm">
-              Página {data.page} de {lastPage} · {data.total}{" "}
-              {data.total === 1 ? "producto" : "productos"}
-            </span>
-            <Button
-              label="Siguiente"
-              variant="secondary"
-              size="sm"
-              disabled={page >= lastPage}
-              onClick={() => router.push(listUrl(q, page + 1))}
-            />
-          </div>
+          <Pagination
+            data={data}
+            noun={["producto", "productos"]}
+            onPage={(next) => router.push(listUrl(q, next))}
+          />
         </>
       )}
     </>

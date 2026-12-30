@@ -4,24 +4,31 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { usePersons } from "@/app/hooks/usePersons";
 import Field, { inputClass } from "@/components/ui/Field";
 import SearchableSelect from "@/components/ui/SearchableSelect";
+import type { SaleDates } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { CONDITION_LABELS } from "@/lib/labels";
 import type { VariantFormData } from "@/types/zod/VariantFormData";
 import { personOptions } from "./personOptions";
+import { STOCK_LABELS, type StockMode, stockMode } from "./stockMode";
 
 interface VariantFieldsProps {
-  isPreorder: boolean;
+  /** Fechas del producto: definen qué significa el stock. */
+  dates: SaleDates;
   /** Unidades apartadas por pedidos sin pagar; el stock no puede bajar de ahí. */
   reserved?: number;
 }
 
-const stockHint = (isPreorder: boolean, reserved: number) => {
+const STOCK_HINTS: Record<StockMode, string | null> = {
+  STOCK: null,
+  QUOTA:
+    "Preventa: aquí el stock es el cupo de unidades que se pueden vender por adelantado. Cuando se publique, ajústalo a las unidades físicas que queden libres.",
+  EXTRAS:
+    "Con la preventa abierta el stock son solo los extras: no limita lo que se aparta antes del corte.",
+};
+
+const stockHint = (mode: StockMode, reserved: number) => {
   const hints = [];
-  if (isPreorder) {
-    hints.push(
-      "Preventa: aquí el stock es el cupo de unidades que se pueden vender por adelantado. Cuando se publique, ajústalo a las unidades físicas que queden libres.",
-    );
-  }
+  if (STOCK_HINTS[mode]) hints.push(STOCK_HINTS[mode]);
   if (reserved > 0) {
     hints.push(`Hay ${reserved} apartadas por pedidos sin pagar.`);
   }
@@ -29,7 +36,7 @@ const stockHint = (isPreorder: boolean, reserved: number) => {
 };
 
 export default function VariantFields({
-  isPreorder,
+  dates,
   reserved = 0,
 }: VariantFieldsProps) {
   const {
@@ -38,8 +45,12 @@ export default function VariantFields({
     formState: { errors: formErrors },
   } = useFormContext<VariantFormData>();
   const errors = formErrors.variant;
-  const isUsed =
-    useWatch({ control, name: "variant.condition" }) === "USED";
+  const [condition, openPreorder] = useWatch({
+    control,
+    name: ["variant.condition", "variant.openPreorder"],
+  });
+  const isUsed = condition === "USED";
+  const mode = stockMode(dates, !isUsed && openPreorder);
   const persons = usePersons();
 
   return (
@@ -82,8 +93,8 @@ export default function VariantFields({
         </Field>
         <Field
           id="stock"
-          label={isPreorder ? "Cupo de preventa" : "Stock"}
-          hint={stockHint(isPreorder, reserved)}
+          label={STOCK_LABELS[mode]}
+          hint={stockHint(mode, reserved)}
           error={errors?.stock?.message}
         >
           <input
@@ -158,6 +169,22 @@ export default function VariantFields({
             />
           </Field>
         </>
+      )}
+      {!isUsed && (
+        <div>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              aria-describedby="openPreorderHint"
+              {...register("variant.openPreorder")}
+            />
+            Preventa abierta
+          </label>
+          <p id="openPreorderHint" className="mt-1 text-sm text-gray-600">
+            Se aparta sin límite de cupo hasta el corte. Solo tiene efecto en
+            productos con fecha de corte, como los del catálogo de Lunar.
+          </p>
+        </div>
       )}
       <label className="flex items-center gap-2">
         <input type="checkbox" {...register("variant.active")} />

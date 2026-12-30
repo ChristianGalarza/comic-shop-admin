@@ -8,7 +8,7 @@ import Button from "@/components/ui/buttons/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useNotify } from "@/components/ui/Notices";
 import { changedFields, omitNulls } from "@/lib/body";
-import type { AdminVariant } from "@/types/Product";
+import type { AdminProduct, AdminVariant } from "@/types/Product";
 import {
   newVariantValues,
   toVariantBody,
@@ -19,20 +19,18 @@ import {
 import VariantFields from "../VariantFields";
 
 interface VariantFormProps {
-  productId: number;
+  product: AdminProduct;
   variant?: AdminVariant;
-  isPreorder: boolean;
   onClose: () => void;
 }
 
 export default function VariantForm({
-  productId,
+  product,
   variant,
-  isPreorder,
   onClose,
 }: VariantFormProps) {
   const notify = useNotify();
-  const createVariant = useCreateVariant(productId);
+  const createVariant = useCreateVariant(product.id);
   const updateVariant = useUpdateVariant();
   const { isPending, error } = variant ? updateVariant : createVariant;
 
@@ -63,7 +61,7 @@ export default function VariantForm({
     <FormProvider {...form}>
       <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
         <fieldset disabled={isPending} className="flex flex-col gap-4">
-          <VariantFields isPreorder={isPreorder} reserved={variant?.reserved} />
+          <VariantFields dates={product} reserved={variant?.reserved} />
           {error && (
             <ErrorMessage title="No se guardó la variante" error={error} />
           )}

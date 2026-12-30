@@ -8,7 +8,11 @@ import Badge from "@/components/ui/Badge";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import styles from "@/components/ui/table.module.scss";
 import { formatDateTime } from "@/lib/dates";
-import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/labels";
+import {
+  DELIVERY_METHOD_LABELS,
+  ORDER_STATUS_LABELS,
+  PAYMENT_METHOD_LABELS,
+} from "@/lib/labels";
 import { formatMoney } from "@/lib/money";
 import type { AdminOrder, OrderStatus } from "@/types/Order";
 import { RefundBadge, StatusBadge } from "./OrderBadges";
@@ -19,6 +23,7 @@ const HEADERS = [
   "Cliente",
   "Total",
   "Pago",
+  "Entrega",
   "Estado",
   "Reembolso",
 ];
@@ -100,7 +105,9 @@ function OrdersTable({ orders }: { orders: AdminOrder[] }) {
               </td>
               <td className="px-4 py-4">
                 <p>{order.customer.name}</p>
-                <p className="text-sm text-gray-600">{order.customer.email}</p>
+                <p className="text-sm text-gray-600">
+                  {order.customer.email ?? order.customer.phone}
+                </p>
               </td>
               <td className="whitespace-nowrap px-4 py-4">
                 {formatMoney(order.totalCents)}
@@ -109,6 +116,9 @@ function OrdersTable({ orders }: { orders: AdminOrder[] }) {
                 {order.paymentMethod
                   ? PAYMENT_METHOD_LABELS[order.paymentMethod]
                   : "—"}
+              </td>
+              <td className="px-4 py-4">
+                {DELIVERY_METHOD_LABELS[order.deliveryMethod]}
               </td>
               <td className="px-4 py-4">
                 <StatusBadge status={order.status} />

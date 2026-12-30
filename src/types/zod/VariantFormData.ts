@@ -20,6 +20,7 @@ export const variantSchema = z
       .int("El stock debe ser un número entero")
       .min(0, "El stock no puede ser negativo")
       .max(1_000_000, "El stock máximo es 1,000,000"),
+    openPreorder: z.boolean(),
     active: z.boolean(),
   })
   .superRefine((variant, ctx) => {
@@ -52,6 +53,7 @@ export const newVariantValues = {
   grade: "",
   conditionNotes: "",
   coverArtistId: null,
+  openPreorder: false,
   active: true,
 };
 
@@ -64,10 +66,11 @@ export const toVariantValues = (variant: AdminVariant): VariantValues => ({
   coverArtistId: variant.coverArtistId,
   price: variant.priceCents / 100,
   stock: variant.stock,
+  openPreorder: variant.openPreorder,
   active: variant.active,
 });
 
-/** El grado y las notas solo describen ejemplares usados. */
+/** El grado y las notas solo describen ejemplares usados, que no admiten preventa abierta. */
 export const toVariantBody = (values: VariantValues): VariantBody => {
   const isUsed = values.condition === "USED";
   return {
@@ -79,6 +82,7 @@ export const toVariantBody = (values: VariantValues): VariantBody => {
     coverArtistId: values.coverArtistId,
     priceCents: Math.round(values.price * 100),
     stock: values.stock,
+    openPreorder: !isUsed && values.openPreorder,
     active: values.active,
   };
 };

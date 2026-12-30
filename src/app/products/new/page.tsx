@@ -9,7 +9,6 @@ import Button from "@/components/ui/buttons/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import ImageInput from "@/components/ui/ImageInput";
 import { useNotify } from "@/components/ui/Notices";
-import { isPreorder } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import {
   NewProductFormData,
@@ -72,14 +71,20 @@ export default function NewProductPage() {
           <fieldset disabled={isBusy} className="flex flex-col gap-6">
             <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xl sm:p-8">
               <h2 className="text-xl font-bold">Datos del producto</h2>
-              <ProductFields isNew />
+              <ProductFields />
             </section>
             <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xl sm:p-8">
               <h2 className="text-xl font-bold">Primera variante</h2>
               <p className="text-gray-600">
                 Después podrás agregar más portadas o ejemplares usados.
               </p>
-              <VariantFields isPreorder={isPreorder(releaseDate)} />
+              <VariantFields
+                dates={{
+                  releaseDate: releaseDate || null,
+                  preorderClosesAt: null,
+                  arrivedAt: null,
+                }}
+              />
               <ImageInput
                 id="images"
                 label="Imágenes (opcional)"

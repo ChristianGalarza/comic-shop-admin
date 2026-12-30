@@ -6,9 +6,9 @@ import Badge from "@/components/ui/Badge";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Thumbnail from "@/components/ui/Thumbnail";
 import { formatDateTime } from "@/lib/dates";
-import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
+import { DELIVERY_METHOD_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import { formatMoney } from "@/lib/money";
-import type { AdminOrder } from "@/types/Order";
+import type { AdminOrder, OrderItemDelivery } from "@/types/Order";
 import { RefundBadge, StatusBadge } from "../OrderBadges";
 import OrderActions from "./OrderActions";
 
@@ -62,6 +62,10 @@ function Items({ order }: { order: AdminOrder }) {
               <p className="text-sm text-gray-600">
                 {item.quantity} × {formatMoney(item.unitPriceCents)}
               </p>
+              {item.delivery && <ItemDelivery delivery={item.delivery} />}
+              {!item.delivery && order.status === "PAID" && (
+                <p className="text-sm text-gray-600">Pendiente de entregar</p>
+              )}
             </div>
             <p className="whitespace-nowrap font-medium">
               {formatMoney(item.unitPriceCents * item.quantity)}
@@ -81,27 +85,55 @@ function Items({ order }: { order: AdminOrder }) {
   );
 }
 
-function Customer({ order: { customer, shippingAddress } }: { order: AdminOrder }) {
+function ItemDelivery({ delivery }: { delivery: OrderItemDelivery }) {
+  const { method, carrier, trackingNumber, shippedAt, deliveredAt } = delivery;
+  const details = [
+    DELIVERY_METHOD_LABELS[method],
+    carrier,
+    trackingNumber && `Guía ${trackingNumber}`,
+    deliveredAt
+      ? `Entregado el ${formatDateTime(deliveredAt)}`
+      : method === "SHIPPING" &&
+        shippedAt &&
+        `Enviado el ${formatDateTime(shippedAt)}`,
+  ];
+  return (
+    <p className="break-words text-sm text-gray-600">
+      {details.filter(Boolean).join(" · ")}
+    </p>
+  );
+}
+
+function Customer({ order }: { order: AdminOrder }) {
+  const { customer, deliveryMethod, shippingAddress } = order;
   return (
     <section className={`${cardClass} break-words`}>
-      <h2 className="mb-4 text-lg font-bold">Cliente y envío</h2>
+      <h2 className="mb-4 text-lg font-bold">Cliente y entrega</h2>
       <p>{customer.name}</p>
-      <p className="mb-4 text-gray-600">{customer.email}</p>
-      <address className="not-italic">
-        <p>{shippingAddress.recipientName}</p>
-        <p>{shippingAddress.street}</p>
-        <p>
-          {shippingAddress.city}, {shippingAddress.state}, C.P.{" "}
-          {shippingAddress.zipCode}
-        </p>
-        <p>{shippingAddress.country}</p>
-        <p>Tel. {shippingAddress.phone}</p>
-        {shippingAddress.references && (
-          <p className="mt-2 text-gray-600">
-            Referencias: {shippingAddress.references}
+      <p className="text-gray-600">{customer.email ?? "Sin correo"}</p>
+      <p className="text-gray-600">
+        {customer.phone ? `Tel. ${customer.phone}` : "Sin teléfono"}
+      </p>
+      <p className="mt-4 font-medium">
+        {DELIVERY_METHOD_LABELS[deliveryMethod]}
+      </p>
+      {shippingAddress && (
+        <address className="not-italic">
+          <p>{shippingAddress.recipientName}</p>
+          <p>{shippingAddress.street}</p>
+          <p>
+            {shippingAddress.city}, {shippingAddress.state}, C.P.{" "}
+            {shippingAddress.zipCode}
           </p>
-        )}
-      </address>
+          <p>{shippingAddress.country}</p>
+          <p>Tel. {shippingAddress.phone}</p>
+          {shippingAddress.references && (
+            <p className="mt-2 text-gray-600">
+              Referencias: {shippingAddress.references}
+            </p>
+          )}
+        </address>
+      )}
     </section>
   );
 }
@@ -111,7 +143,7 @@ function Timeline({ order }: { order: AdminOrder }) {
     ["Creado", order.createdAt],
     ["Vence", order.status === "PENDING" ? order.expiresAt : null],
     ["Pagado", order.paidAt],
-    ["Enviado", order.shippedAt],
+    ["Enviado", order.deliveryMethod === "SHIPPING" ? order.shippedAt : null],
     ["Entregado", order.deliveredAt],
     ["Cancelado", order.cancelledAt],
   ] as const;

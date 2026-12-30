@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   useCancelOrder,
@@ -10,7 +11,7 @@ import Button from "@/components/ui/buttons/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Field, { inputClass } from "@/components/ui/Field";
 import { useNotify } from "@/components/ui/Notices";
-import type { AdminOrder } from "@/types/Order";
+import type { AdminOrder, PaymentMethod } from "@/types/Order";
 
 const NEXT_STATUS = {
   PAID: {
@@ -25,11 +26,18 @@ const NEXT_STATUS = {
   },
 } as const;
 
+/** Solo la tarjeta se reembolsa sola. */
+const MANUAL_REFUND_ORIGIN: Record<Exclude<PaymentMethod, "CARD">, string> = {
+  OXXO: "Se pagó en OXXO",
+  TRANSFER: "Se pagó por transferencia",
+  CASH: "Se pagó en efectivo",
+};
+
 const cancelConsequence = ({ status, paymentMethod }: AdminOrder) => {
   if (status === "PAID") {
-    return paymentMethod === "OXXO"
-      ? "Se pagó en OXXO, que no permite reembolsos automáticos: tendrás que devolver el dinero por tu cuenta y marcar el reembolso como hecho."
-      : "Se reembolsará el total a la tarjeta del cliente.";
+    return paymentMethod === null || paymentMethod === "CARD"
+      ? "Se reembolsará el total a la tarjeta del cliente."
+      : `${MANUAL_REFUND_ORIGIN[paymentMethod]}, que no permite reembolsos automáticos: tendrás que devolver el dinero por tu cuenta y marcar el reembolso como hecho.`;
   }
   return paymentMethod === "OXXO"
     ? "El cliente ya tiene una ficha de OXXO. Si la paga, tendrás que devolverle el dinero por tu cuenta."
@@ -53,11 +61,18 @@ export default function OrderActions({ order }: { order: AdminOrder }) {
   const cancelOrder = useCancelOrder(order.id);
   const markRefundDone = useMarkRefundDone(order.id);
 
+  // Lo que se recoge en la tienda no se envía: se entrega en mano desde Entregas.
+  const isPickupPending =
+    order.status === "PAID" && order.deliveryMethod === "PICKUP";
   const next =
-    order.status === "PAID" || order.status === "SHIPPED"
+    (order.status === "PAID" && !isPickupPending) || order.status === "SHIPPED"
       ? NEXT_STATUS[order.status]
       : null;
-  const canCancel = order.status === "PENDING" || order.status === "PAID";
+  // La API no cancela un pedido que ya se entregó en parte.
+  const canCancel =
+    order.status === "PENDING" ||
+    (order.status === "PAID" &&
+      order.items.every(({ delivery }) => delivery === null));
   const needsRefund = order.refundStatus === "MANUAL_PENDING";
 
   const close = () => {
@@ -84,6 +99,15 @@ export default function OrderActions({ order }: { order: AdminOrder }) {
 
   return (
     <>
+      {isPickupPending && (
+        <p>
+          El cliente lo recoge en la tienda. Regístralo en{" "}
+          <Link href="/deliveries" className="text-blue-700 underline">
+            Entregas
+          </Link>{" "}
+          cuando se lo lleve.
+        </p>
+      )}
       {(next || canCancel || needsRefund) && (
         <div className="flex flex-wrap gap-3">
           {next && (
@@ -120,6 +144,11 @@ export default function OrderActions({ order }: { order: AdminOrder }) {
           }
         >
           <p>El cliente verá el nuevo estado. No se puede deshacer.</p>
+          {dialog.status === "SHIPPED" && (
+            <p className="mt-2">
+              La paquetería y la guía se registran en Entregas.
+            </p>
+          )}
         </ConfirmDialog>
       )}
       {dialog === "refund" && (

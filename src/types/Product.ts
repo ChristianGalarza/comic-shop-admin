@@ -24,6 +24,8 @@ export interface AdminVariant {
   stock: number;
   reserved: number;
   available: number;
+  /** Hasta el corte se vende sin cupo; el stock son solo los extras. */
+  openPreorder: boolean;
   active: boolean;
   images: VariantImage[];
 }
@@ -41,6 +43,12 @@ export interface AdminProduct {
   writer: PersonRef | null;
   drawer: PersonRef | null;
   releaseDate: string | null;
+  /** Desde aquí hasta `issueNumber`, solo lectura: los pone la importación o la recepción. */
+  focDate: string | null;
+  preorderClosesAt: string | null;
+  arrivedAt: string | null;
+  seriesId: number | null;
+  issueNumber: string | null;
   featured: boolean;
   active: boolean;
   createdAt: string;
@@ -57,6 +65,7 @@ export interface VariantBody {
   coverArtistId: number | null;
   priceCents: number;
   stock: number;
+  openPreorder: boolean;
   active: boolean;
 }
 

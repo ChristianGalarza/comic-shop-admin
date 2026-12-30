@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { normalize } from "@/lib/text";
 
 interface Option {
   id: number;
@@ -18,12 +19,6 @@ interface SearchableSelectProps {
   clearable?: boolean;
   error?: string;
 }
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 
 export default function SearchableSelect({
   id,

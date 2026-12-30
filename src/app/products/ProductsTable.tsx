@@ -101,7 +101,7 @@ export default function ProductsTable({
                       {product.title}
                     </Link>
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {isPreorder(product.releaseDate) && (
+                      {isPreorder(product) && (
                         <Badge label="Preventa" tone="blue" />
                       )}
                       {product.featured && (

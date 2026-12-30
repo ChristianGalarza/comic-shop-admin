@@ -8,7 +8,7 @@ import Button from "@/components/ui/buttons/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useNotify } from "@/components/ui/Notices";
 import { changedFields } from "@/lib/body";
-import { formatReleaseDate, isPreorder } from "@/lib/dates";
+import { formatDay, isPreorder } from "@/lib/dates";
 import { PRODUCT_TYPE_LABELS } from "@/lib/labels";
 import type { AdminProduct } from "@/types/Product";
 import {
@@ -58,11 +58,12 @@ export default function ProductForm({ product }: { product: AdminProduct }) {
           <h2 className="text-xl font-bold">Datos del producto</h2>
           <p className="text-gray-600">
             {PRODUCT_TYPE_LABELS[product.type]}
-            {product.releaseDate &&
-              isPreorder(product.releaseDate) &&
-              ` · En preventa hasta el ${formatReleaseDate(product.releaseDate)}`}
+            {isPreorder(product) && " · En preventa"}
+            {isPreorder(product) &&
+              product.releaseDate &&
+              `, sale el ${formatDay(product.releaseDate)}`}
           </p>
-          <ProductFields isNew={false} />
+          <ProductFields product={product} />
           {updateProduct.isError && (
             <ErrorMessage
               title="No se guardaron los cambios"

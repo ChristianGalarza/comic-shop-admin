@@ -4,8 +4,10 @@ export type OrderStatus =
   | "SHIPPED"
   | "DELIVERED"
   | "CANCELLED";
-export type PaymentMethod = "CARD" | "OXXO";
+export type ManualPaymentMethod = "TRANSFER" | "CASH";
+export type PaymentMethod = "CARD" | "OXXO" | ManualPaymentMethod;
 export type RefundStatus = "NONE" | "DONE" | "MANUAL_PENDING";
+export type DeliveryMethod = "SHIPPING" | "PICKUP";
 
 export interface ShippingAddress {
   recipientName: string;
@@ -18,6 +20,14 @@ export interface ShippingAddress {
   references: string | null;
 }
 
+export interface OrderItemDelivery {
+  method: DeliveryMethod;
+  carrier: string | null;
+  trackingNumber: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+}
+
 export interface OrderItem {
   id: number;
   variantId: number;
@@ -26,6 +36,8 @@ export interface OrderItem {
   quantity: number;
   productSlug: string;
   imageUrl: string | null;
+  /** `null` mientras el artículo no ha salido de la tienda. */
+  delivery: OrderItemDelivery | null;
 }
 
 export interface AdminOrder {
@@ -33,10 +45,12 @@ export interface AdminOrder {
   status: OrderStatus;
   isPreorder: boolean;
   paymentMethod: PaymentMethod | null;
+  deliveryMethod: DeliveryMethod;
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
-  shippingAddress: ShippingAddress;
+  /** `null` cuando se recoge en la tienda. */
+  shippingAddress: ShippingAddress | null;
   expiresAt: string;
   paidAt: string | null;
   shippedAt: string | null;
@@ -46,5 +60,10 @@ export interface AdminOrder {
   refundStatus: RefundStatus;
   createdAt: string;
   items: OrderItem[];
-  customer: { id: string; name: string; email: string };
+  customer: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+  };
 }

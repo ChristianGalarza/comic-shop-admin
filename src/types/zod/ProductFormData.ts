@@ -23,8 +23,6 @@ const productSchema = z
     if (product.type !== "COMIC") return;
     const required = {
       publisherId: "Debes seleccionar una editorial",
-      writerId: "Debes seleccionar un escritor",
-      drawerId: "Debes seleccionar un dibujante",
       releaseDate: "La fecha de lanzamiento es obligatoria",
     };
     for (const [field, message] of Object.entries(required)) {
