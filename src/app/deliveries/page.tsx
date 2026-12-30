@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import Tabs from "@/components/ui/Tabs";
 import DeliveryHistory from "./DeliveryHistory";
 import PendingDeliveries from "./PendingDeliveries";
 
@@ -18,25 +18,14 @@ function Deliveries() {
 
   return (
     <>
-      <nav aria-label="Entregas" className="mb-6 flex gap-2 border-b">
-        {TABS.map(({ href, label, isHistory }) => {
-          const isActive = isHistory === showsHistory;
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              className={`-mb-px border-b-2 px-3 py-2 ${
-                isActive
-                  ? "border-blue-700 font-semibold text-blue-700"
-                  : "border-transparent hover:border-gray-400"
-              }`}
-            >
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
+      <Tabs
+        label="Entregas"
+        tabs={TABS.map(({ href, label, isHistory }) => ({
+          href,
+          label,
+          isActive: isHistory === showsHistory,
+        }))}
+      />
       {showsHistory ? <DeliveryHistory page={page} /> : <PendingDeliveries />}
     </>
   );

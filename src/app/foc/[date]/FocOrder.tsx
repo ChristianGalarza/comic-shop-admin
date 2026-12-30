@@ -77,7 +77,7 @@ export default function FocOrder({ foc }: { foc: FocDetail }) {
       },
       {
         onSuccess: ({ id }) => {
-          notify("success", `Pedido al proveedor #${id} creado`);
+          notify("success", `Pedido #${id} creado`);
           router.push(`/purchases/${id}`);
         },
       },
@@ -104,7 +104,7 @@ export default function FocOrder({ foc }: { foc: FocDetail }) {
             clientes, {extraCopies} extras)
           </p>
           <Button
-            label="Crear pedido al proveedor"
+            label={`Hacer pedido a ${DISTRIBUTOR_LABELS[foc.distributor]}`}
             disabled={isInvalid || totalCopies === 0}
             onClick={() => setIsConfirming(true)}
           />
@@ -145,8 +145,8 @@ export default function FocOrder({ foc }: { foc: FocDetail }) {
 
       {isConfirming && (
         <ConfirmDialog
-          title="Crear pedido al proveedor"
-          confirmLabel="Crear pedido"
+          title={`Hacer pedido a ${DISTRIBUTOR_LABELS[foc.distributor]}`}
+          confirmLabel="Hacer pedido"
           variant="primary"
           isPending={createOrder.isPending}
           error={createOrder.error}
@@ -162,8 +162,9 @@ export default function FocOrder({ foc }: { foc: FocDetail }) {
             <div className="mt-4 flex flex-col gap-2 rounded-lg border border-yellow-300 bg-yellow-50 p-4 text-yellow-900">
               {isOpen && (
                 <p>
-                  El corte todavía no pasa ({formatCutoff(foc.closesAt)}). Lo
-                  que se venda después necesitará otro pedido.
+                  Los clientes todavía pueden reservar (cierra el{" "}
+                  {formatCutoff(foc.closesAt)}). Lo que se venda después
+                  necesitará otro pedido.
                 </p>
               )}
               {foc.pendingPayments > 0 && (

@@ -2,53 +2,100 @@
 
 import Link from "next/link";
 import { useFocWeeks } from "@/app/hooks/usePurchasing";
-import Badge from "@/components/ui/Badge";
+import Badge, { type BadgeTone } from "@/components/ui/Badge";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import styles from "@/components/ui/table.module.scss";
-import { formatCutoff, formatDay } from "@/lib/dates";
+import { formatCutoffDay, formatDay, storeToday } from "@/lib/dates";
 import { DISTRIBUTOR_LABELS } from "@/lib/labels";
 import type { FocWeek } from "@/types/Purchasing";
 
 const HEADERS = [
-  "Fecha FOC",
+  "FOC",
   "Distribuidora",
-  "Corte de la tienda",
+  "Clientes reservan hasta",
   "Por pedir",
   "Sin pagar",
-  "Pedidos al proveedor",
+  "Estado",
+  "Pedidos hechos",
 ];
+
+const isPast = (week: FocWeek) => week.focDate < storeToday();
+
+/** Qué le toca hacer a la tienda en ese cierre. */
+function status(week: FocWeek): { label: string; tone: BadgeTone } {
+  if (week.pendingCopies > 0 && isPast(week)) {
+    return { label: "FOC vencido con copias sin pedir", tone: "red" };
+  }
+  if (isPast(week)) {
+    return week.purchaseOrders.length > 0
+      ? { label: "Pedido", tone: "green" }
+      : { label: "No se pidió", tone: "gray" };
+  }
+  if (Date.parse(week.closesAt) > Date.now()) {
+    return { label: "Clientes reservando", tone: "blue" };
+  }
+  if (week.pendingCopies > 0) return { label: "Haz el pedido", tone: "yellow" };
+  return week.purchaseOrders.length > 0
+    ? { label: "Pedido", tone: "green" }
+    : { label: "Sin reservas", tone: "gray" };
+}
 
 export default function FocPage() {
   const { data: weeks, error, isPending, refetch } = useFocWeeks();
+  const current = weeks?.filter(
+    (week) => !isPast(week) || week.pendingCopies > 0,
+  );
+  const previous = weeks?.filter(
+    (week) => isPast(week) && week.pendingCopies === 0,
+  );
 
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-6">
-      <h1 className="text-2xl font-bold">Cierre FOC</h1>
-      <p className="mb-6 mt-1 text-gray-600">
-        El FOC es el último día para pedirle a la distribuidora. Pide cuando
-        pase el corte de la tienda.
-      </p>
+      <h1 className="text-2xl font-bold">Pedir a la distribuidora</h1>
+      <div className="mb-6 mt-2 max-w-prose text-gray-600">
+        <p>Cada semana cierra en dos fechas:</p>
+        <ol className="ml-5 list-decimal">
+          <li>
+            <strong>Fecha límite para clientes</strong>: hasta cuándo pueden
+            reservar.
+          </li>
+          <li>
+            <strong>FOC</strong>: último día para que tú pidas a la
+            distribuidora. Haz el pedido entre una y otra.
+          </li>
+        </ol>
+      </div>
       {error && (
         <ErrorMessage
-          title="No pudimos cargar las semanas"
+          title="No pudimos cargar los cierres"
           error={error}
           onRetry={refetch}
         />
       )}
       {isPending && <p>Cargando...</p>}
-      {weeks?.length === 0 && (
+      {current?.length === 0 && (
         <p>
-          No hay semanas por cerrar. Aparecen al agregar cómics del catálogo a
-          la tienda.
+          No hay cierres pendientes. Aparecen al agregar cómics desde{" "}
+          <Link href="/imports" className="text-blue-700 underline">
+            Importar catálogo
+          </Link>
+          .
         </p>
       )}
-      {weeks && weeks.length > 0 && <WeeksTable weeks={weeks} />}
+      {current && current.length > 0 && <WeeksTable weeks={current} />}
+      {previous && previous.length > 0 && (
+        <details className="mt-6">
+          <summary className="mb-3 cursor-pointer font-medium">
+            Cierres de los últimos 30 días ({previous.length})
+          </summary>
+          <WeeksTable weeks={previous} />
+        </details>
+      )}
     </main>
   );
 }
 
 function WeeksTable({ weeks }: { weeks: FocWeek[] }) {
-  const now = Date.now();
   return (
     <div className="overflow-x-auto rounded-lg shadow-md">
       <table className={`${styles.table} w-full`}>
@@ -78,16 +125,12 @@ function WeeksTable({ weeks }: { weeks: FocWeek[] }) {
               <td className="px-4 py-3">
                 {DISTRIBUTOR_LABELS[week.distributor]}
               </td>
-              <td className="px-4 py-3">
-                <p>{formatCutoff(week.closesAt)}</p>
-                {Date.parse(week.closesAt) < now ? (
-                  <Badge label="Ya cerró" tone="gray" />
-                ) : (
-                  <Badge label="Abierto" tone="green" />
-                )}
-              </td>
+              <td className="px-4 py-3">{formatCutoffDay(week.closesAt)}</td>
               <td className="px-4 py-3">{week.pendingCopies}</td>
               <td className="px-4 py-3">{week.unpaidCopies}</td>
+              <td className="px-4 py-3">
+                <Badge {...status(week)} />
+              </td>
               <td className="px-4 py-3">
                 {week.purchaseOrders.length === 0
                   ? "—"

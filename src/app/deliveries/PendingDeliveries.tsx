@@ -56,7 +56,7 @@ export default function PendingDeliveries() {
           No hay nada por entregar. Las cajas aparecen al registrar lo que llegó
           en{" "}
           <Link href="/purchases" className="text-blue-700 underline">
-            los pedidos al proveedor
+            los pedidos a la distribuidora
           </Link>
           .
         </p>

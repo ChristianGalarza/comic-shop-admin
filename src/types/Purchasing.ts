@@ -1,9 +1,17 @@
 import type { Distributor } from "./Catalog";
 
-export interface FocWeek {
+/** Lo que cierra un día con una distribuidora, y hasta cuándo reservan los clientes. */
+export interface Closing {
   focDate: string;
   distributor: Distributor;
+  /** Último día para reservar, `YYYY-MM-DD`. */
+  closesOn: string;
   closesAt: string;
+  /** Puesta a mano; si no, sale del ajuste general. */
+  customCutoff: boolean;
+}
+
+export interface FocWeek extends Closing {
   /** Vendidas o apartadas que aún no se piden. */
   pendingCopies: number;
   unpaidCopies: number;
@@ -33,14 +41,17 @@ export interface UnpaidCustomer {
   totalCents: number;
 }
 
-export interface FocDetail {
-  focDate: string;
-  distributor: Distributor;
-  closesAt: string;
+export interface FocDetail extends Closing {
   lines: FocLine[];
   unpaid: UnpaidCustomer[];
   /** Pedidos con pago sin confirmar. */
   pendingPayments: number;
+}
+
+export interface ChangeCutoffBody {
+  distributor: Distributor;
+  /** `null` vuelve al ajuste general. */
+  closesOn: string | null;
 }
 
 export interface CreatePurchaseOrderBody {

@@ -10,7 +10,7 @@ const KEYS = [
 ];
 
 /**
- * Un pago, un pedido al proveedor o una entrega se ven en todas estas pantallas.
+ * Un pago, un pedido a la distribuidora o una entrega se ven en todas estas pantallas.
  * Un 409 significa que algo cambió: se usa en `onSettled` para refrescar también al fallar.
  */
 export const useInvalidateOperations = () => {

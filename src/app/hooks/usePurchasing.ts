@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { PurchasingService } from "@/services/purchasing/purchasing.service";
 import type { Distributor } from "@/types/Catalog";
-import type { ReceiveBody } from "@/types/Purchasing";
+import type { ChangeCutoffBody, ReceiveBody } from "@/types/Purchasing";
 import { useInvalidateOperations } from "./useInvalidateOperations";
 
 export const useFocWeeks = () =>
@@ -11,6 +11,14 @@ export const useFoc = (focDate: string, distributor: Distributor) =>
   useQuery({
     queryKey: ["foc", "detail", focDate, distributor],
     queryFn: () => PurchasingService.getFoc(focDate, distributor),
+  });
+
+/** Al ampliar la fecha, los clientes pueden recibir números nuevos en su pull list. */
+export const useChangeCutoff = (focDate: string) =>
+  useMutation({
+    mutationFn: (body: ChangeCutoffBody) =>
+      PurchasingService.changeCutoff(focDate, body),
+    onSettled: useInvalidateOperations(),
   });
 
 export const usePurchaseOrders = () =>

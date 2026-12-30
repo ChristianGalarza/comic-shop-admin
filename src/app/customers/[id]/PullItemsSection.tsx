@@ -17,7 +17,14 @@ import PayDialog from "./PayDialog";
 import PullStatusBadge from "./PullStatusBadge";
 import QuantitySelect from "./QuantitySelect";
 
-const HEADERS = ["Número", "Portada", "Copias", "Precio", "Corte", "Estado"];
+const HEADERS = [
+  "Número",
+  "Portada",
+  "Copias",
+  "Precio",
+  "Fecha límite",
+  "Estado",
+];
 
 const isPayable = ({ status }: PullItem) =>
   status === "TO_PAY" || status === "RESERVED";

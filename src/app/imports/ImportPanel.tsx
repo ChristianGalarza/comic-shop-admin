@@ -11,11 +11,18 @@ import Button from "@/components/ui/buttons/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Field, { inputClass } from "@/components/ui/Field";
 import { useNotify } from "@/components/ui/Notices";
-import { addWeeks, formatDateTime, formatDay, upcomingMondays } from "@/lib/dates";
+import {
+  addDays,
+  formatDateTime,
+  formatShortDay,
+  mondaysBetween,
+  nextMonday,
+  storeToday,
+} from "@/lib/dates";
 import type { ImportRun } from "@/types/Catalog";
 
-const MONDAYS = 16;
-const MAX_WEEKS = 13;
+const MAX_CLOSINGS = 13;
+const DEFAULT_CLOSINGS = 4;
 const HISTORY_LENGTH = 5;
 
 const STATUS: Record<ImportRun["status"], { label: string; tone: BadgeTone }> =
@@ -34,10 +41,28 @@ const counts = (run: ImportRun) =>
     `${run.published} publicados por suscripciones`,
   ].join(" · ");
 
+const listFormatter = new Intl.ListFormat("es-MX", { type: "conjunction" });
+
+/** Lunar tarda de 15 a 100 segundos por cierre. */
+const duration = (closings: number) =>
+  closings === 1
+    ? "de 15 a 100 segundos"
+    : `de ${Math.max(1, Math.round((closings * 15) / 60))} a ${Math.ceil((closings * 100) / 60)} minutos`;
+
+const rangeError = (from: string, to: string, closings: number) => {
+  if (!from || !to) return "Elige las dos fechas.";
+  if (to < from) return "La fecha final no puede ser anterior a la inicial.";
+  if (closings === 0) {
+    return "Ese rango no incluye ningún lunes, el día en que cierra Lunar.";
+  }
+  return closings > MAX_CLOSINGS
+    ? `El rango tiene ${closings} cierres y el máximo es ${MAX_CLOSINGS}. Acórtalo.`
+    : undefined;
+};
+
 export default function ImportPanel() {
-  const [mondays] = useState(() => upcomingMondays(MONDAYS));
-  const [from, setFrom] = useState(mondays[0]);
-  const [weeks, setWeeks] = useState(1);
+  const [from, setFrom] = useState(() => nextMonday(storeToday()));
+  const [to, setTo] = useState(() => addDays(from, (DEFAULT_CLOSINGS - 1) * 7));
   const notify = useNotify();
   const invalidateCatalog = useInvalidateCatalog();
   const imports = useImports();
@@ -69,9 +94,11 @@ export default function ImportPanel() {
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    startImport.mutate({ from, weeks });
+    if (!invalid) startImport.mutate({ from, to });
   };
 
+  const closings = mondaysBetween(from, to);
+  const invalid = rangeError(from, to, closings.length);
   const isBusy = startImport.isPending || running !== undefined;
 
   return (
@@ -85,48 +112,59 @@ export default function ImportPanel() {
       <form onSubmit={handleSubmit}>
         <fieldset
           disabled={isBusy}
-          className="grid items-end gap-4 sm:grid-cols-[1fr_10rem_auto]"
+          className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"
         >
-          <Field id="from" label="Primer FOC (lunes)">
-            <select
+          <Field id="from" label="FOC desde">
+            <input
               id="from"
+              type="date"
+              required
               value={from}
               onChange={({ target }) => setFrom(target.value)}
+              aria-describedby="range-status"
               className={inputClass}
-            >
-              {mondays.map((monday) => (
-                <option key={monday} value={monday}>
-                  {formatDay(monday)}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
-          <Field id="weeks" label="Semanas">
-            <select
-              id="weeks"
-              value={weeks}
-              onChange={({ target }) => setWeeks(Number(target.value))}
+          <Field id="to" label="FOC hasta">
+            <input
+              id="to"
+              type="date"
+              required
+              min={from}
+              value={to}
+              onChange={({ target }) => setTo(target.value)}
+              aria-describedby="range-status"
               className={inputClass}
-            >
-              {Array.from({ length: MAX_WEEKS }, (_, index) => (
-                <option key={index} value={index + 1}>
-                  {index + 1}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           <Button
             type="submit"
             label={isBusy ? "Importando..." : "Traer de Lunar"}
-            disabled={isBusy}
+            disabled={isBusy || invalid !== undefined}
           />
         </fieldset>
       </form>
-      <p className="mt-2 text-sm text-gray-600">
-        {weeks > 1 &&
-          `Trae los cierres del ${formatDay(from)} al ${formatDay(addWeeks(from, weeks - 1))}. `}
-        Tarda de 15 a 100 segundos por semana; mientras tanto puedes seguir
-        usando el panel.
+      <p
+        id="range-status"
+        role="status"
+        className={`mt-3 text-sm ${invalid ? "text-red-600" : ""}`}
+      >
+        {invalid ?? (
+          <>
+            <strong>
+              {closings.length === 1
+                ? "1 cierre"
+                : `${closings.length} cierres`}
+            </strong>
+            : {listFormatter.format(closings.map(formatShortDay))}. Tarda{" "}
+            {duration(closings.length)}; mientras tanto puedes seguir usando el
+            panel.
+          </>
+        )}
+      </p>
+      <p className="mt-1 max-w-prose text-sm text-gray-600">
+        El FOC es el último día en que Lunar recibe pedidos. Un cómic sale unas
+        tres semanas después: para los de febrero, trae los FOC de enero.
       </p>
 
       {startImport.isError && (

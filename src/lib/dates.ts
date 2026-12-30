@@ -13,6 +13,19 @@ const calendarDayFormatter = new Intl.DateTimeFormat("es-MX", {
   timeZone: "UTC",
 });
 
+const shortDayFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+const cutoffDayFormatter = new Intl.DateTimeFormat("es-MX", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: STORE_TIME_ZONE,
+});
+
 const cutoffFormatter = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "full",
   timeStyle: "short",
@@ -31,22 +44,37 @@ export const formatDateTime = (iso: string) =>
 export const formatDay = (iso: string) =>
   calendarDayFormatter.format(new Date(iso));
 
-/** El corte es un instante: se muestra siempre con la hora de la tienda. */
+/** La fecha límite es un instante: se muestra siempre con la hora de la tienda. */
 export const formatCutoff = (iso: string) =>
   cutoffFormatter.format(new Date(iso));
 
-/** Suma semanas a un día `YYYY-MM-DD`. */
-export const addWeeks = (day: string, weeks: number) =>
-  new Date(Date.parse(day) + weeks * 7 * DAY_MS).toISOString().slice(0, 10);
+/** Hoy en la tienda, `YYYY-MM-DD`; los días en este formato se comparan como texto. */
+export const storeToday = () => storeDayFormatter.format(new Date());
 
-/** Los próximos lunes como `YYYY-MM-DD`; incluye hoy si es lunes. */
-export const upcomingMondays = (count: number): string[] => {
-  const today = new Date(storeDayFormatter.format(new Date()));
-  const daysToMonday = (8 - today.getUTCDay()) % 7;
-  const first = new Date(today.getTime() + daysToMonday * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
-  return Array.from({ length: count }, (_, index) => addWeeks(first, index));
+/** Sin año, para listas de fechas cercanas. */
+export const formatShortDay = (iso: string) =>
+  shortDayFormatter.format(new Date(iso));
+
+/** Solo el día de la fecha límite: siempre cierra a las 11:59 p.m. */
+export const formatCutoffDay = (iso: string) =>
+  cutoffDayFormatter.format(new Date(iso));
+
+/** Suma días a un día `YYYY-MM-DD`. */
+export const addDays = (day: string, days: number) =>
+  new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10);
+
+/** El día mismo si es lunes. */
+export const nextMonday = (day: string) =>
+  addDays(day, (8 - new Date(day).getUTCDay()) % 7);
+
+/** Lunes entre dos días `YYYY-MM-DD`, incluidos: los días en que cierra Lunar. */
+export const mondaysBetween = (from: string, to: string): string[] => {
+  if (!from || !to) return [];
+  const first = nextMonday(from);
+  const weeks = Math.floor((Date.parse(to) - Date.parse(first)) / (7 * DAY_MS));
+  return Array.from({ length: Math.max(0, weeks + 1) }, (_, week) =>
+    addDays(first, week * 7),
+  );
 };
 
 export type SaleDates = Pick<
@@ -54,7 +82,7 @@ export type SaleDates = Pick<
   "releaseDate" | "preorderClosesAt" | "arrivedAt"
 >;
 
-/** Con corte, sigue en preventa hasta que se recibe; sin él, hasta su lanzamiento. */
+/** Con fecha límite, sigue en preventa hasta que se recibe; sin él, hasta su lanzamiento. */
 export const isPreorder = ({
   releaseDate,
   preorderClosesAt,

@@ -23,7 +23,7 @@ const STOCK_HINTS: Record<StockMode, string | null> = {
   QUOTA:
     "Preventa: aquí el stock es el cupo de unidades que se pueden vender por adelantado. Cuando se publique, ajústalo a las unidades físicas que queden libres.",
   EXTRAS:
-    "Con la preventa abierta el stock son solo los extras: no limita lo que se aparta antes del corte.",
+    "Con la preventa abierta el stock son solo los extras: no limita lo que se aparta antes de la fecha límite.",
 };
 
 const stockHint = (mode: StockMode, reserved: number) => {
@@ -181,8 +181,8 @@ export default function VariantFields({
             Preventa abierta
           </label>
           <p id="openPreorderHint" className="mt-1 text-sm text-gray-600">
-            Se aparta sin límite de cupo hasta el corte. Solo tiene efecto en
-            productos con fecha de corte, como los del catálogo de Lunar.
+            Se aparta sin cupo hasta la fecha límite para clientes. Solo tiene
+            efecto en productos que la tienen, como los del catálogo de Lunar.
           </p>
         </div>
       )}

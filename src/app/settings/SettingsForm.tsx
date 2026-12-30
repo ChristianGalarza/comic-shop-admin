@@ -98,8 +98,8 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               id="cutoffDaysBeforeFoc"
-              label="Corte: días antes del FOC"
-              hint="La preventa cierra ese día a las 11:59 p.m. Al cambiarlo también se mueven los cortes de lo ya publicado."
+              label="Fecha límite para clientes: días antes del FOC"
+              hint="Los clientes reservan hasta ese día a las 11:59 p.m. Al cambiarlo también se mueve lo ya publicado, salvo los cierres a los que les pusiste otra fecha."
               error={errors.cutoffDaysBeforeFoc?.message}
             >
               <input

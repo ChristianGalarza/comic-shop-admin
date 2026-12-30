@@ -15,11 +15,11 @@ export default function PurchaseDetail({ id }: { id: number }) {
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-6">
       <Link href="/purchases" className="text-blue-700 underline">
-        ← Pedidos al proveedor
+        ← Recibir pedidos
       </Link>
       {error && (
         <ErrorMessage
-          title="No pudimos cargar el pedido al proveedor"
+          title="No pudimos cargar el pedido a la distribuidora"
           error={error}
           onRetry={refetch}
         />

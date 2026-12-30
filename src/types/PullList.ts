@@ -13,8 +13,8 @@ export interface SeriesSummary extends SeriesRef {
 }
 
 /**
- * TO_PAY: falta pagarlo antes del corte. PAYING: tiene un pedido sin confirmar.
- * RESERVED: cliente de confianza, paga al recoger. MISSED: el corte pasó sin pago.
+ * TO_PAY: falta pagarlo antes de la fecha límite. PAYING: tiene un pedido sin confirmar.
+ * RESERVED: cliente de confianza, paga al recoger. MISSED: cerró sin pago.
  */
 export type PullStatus =
   | "TO_PAY"

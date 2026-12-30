@@ -1,6 +1,7 @@
 import type { Distributor } from "@/types/Catalog";
 import type { HttpResponse } from "@/types/HttpResponse";
 import type {
+  ChangeCutoffBody,
   CreatePurchaseOrderBody,
   FocDetail,
   FocWeek,
@@ -26,6 +27,17 @@ export const PurchasingService = {
     const response = await comicsAPI.get<HttpResponse<FocDetail>>(
       `/admin/foc/${focDate}`,
       { params: { distributor } },
+    );
+    return response.data.data;
+  },
+
+  changeCutoff: async (
+    focDate: string,
+    body: ChangeCutoffBody,
+  ): Promise<FocDetail> => {
+    const response = await comicsAPI.put<HttpResponse<FocDetail>>(
+      `/admin/foc/${focDate}/cutoff`,
+      body,
     );
     return response.data.data;
   },

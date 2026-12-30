@@ -23,5 +23,5 @@ export const unpaidUrl = (
 ) =>
   whatsappUrl(
     phone,
-    `Hola ${name}, el corte es el ${cutoff}. Te falta pagar: ${titles.join(", ")}.`,
+    `Hola ${name}, tienes hasta el ${cutoff} para reservar. Te falta pagar: ${titles.join(", ")}.`,
   );

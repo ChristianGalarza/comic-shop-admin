@@ -1,4 +1,5 @@
 import type { WithoutNulls } from "@/lib/body";
+import type { Distributor } from "./Catalog";
 import type { PersonRef } from "./Person";
 import type { Publisher } from "./Publisher";
 
@@ -24,7 +25,7 @@ export interface AdminVariant {
   stock: number;
   reserved: number;
   available: number;
-  /** Hasta el corte se vende sin cupo; el stock son solo los extras. */
+  /** Hasta la fecha límite se vende sin cupo; el stock son solo los extras. */
   openPreorder: boolean;
   active: boolean;
   images: VariantImage[];
@@ -54,6 +55,24 @@ export interface AdminProduct {
   createdAt: string;
   updatedAt: string;
   variants: AdminVariant[];
+}
+
+/**
+ * IN_STORE: en existencia. TO_ORDER: falta pedirlo a la distribuidora. ORDERED: pedido, por
+ * llegar. MISSED: su FOC pasó sin pedirse.
+ */
+export type ProductStage = "IN_STORE" | "TO_ORDER" | "ORDERED" | "MISSED";
+
+export interface ListedProduct extends AdminProduct {
+  supply: {
+    distributor: Distributor | null;
+    /** Copias de clientes que faltan por pedir. */
+    paidCopies: number;
+    reservedCopies: number;
+    /** Copias en pedidos sin cerrar. */
+    orderedCopies: number;
+    purchaseOrderIds: number[];
+  };
 }
 
 export interface VariantBody {

@@ -11,7 +11,7 @@ import PurchaseStatusBadge from "./PurchaseStatusBadge";
 const HEADERS = [
   "Pedido",
   "Distribuidora",
-  "Fecha FOC",
+  "FOC",
   "Creado",
   "Copias pedidas",
   "Recibidas",
@@ -23,10 +23,10 @@ export default function PurchasesPage() {
 
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-6">
-      <h1 className="mb-6 text-2xl font-bold">Pedidos al proveedor</h1>
+      <h1 className="mb-6 text-2xl font-bold">Recibir pedidos de la distribuidora</h1>
       {error && (
         <ErrorMessage
-          title="No pudimos cargar los pedidos al proveedor"
+          title="No pudimos cargar los pedidos a la distribuidora"
           error={error}
           onRetry={refetch}
         />
@@ -34,9 +34,9 @@ export default function PurchasesPage() {
       {isPending && <p>Cargando...</p>}
       {orders?.length === 0 && (
         <p>
-          Aún no hay pedidos al proveedor. Se crean desde{" "}
+          Aún no hay pedidos a la distribuidora. Se hacen desde{" "}
           <Link href="/foc" className="text-blue-700 underline">
-            el cierre FOC
+            Pedir a la distribuidora
           </Link>
           .
         </p>

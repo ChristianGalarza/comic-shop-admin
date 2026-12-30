@@ -62,9 +62,9 @@ export interface CatalogQuery {
 }
 
 export interface LunarImportBody {
-  /** Lunes de FOC, `YYYY-MM-DD`. */
+  /** Rango de fechas FOC, `YYYY-MM-DD`; se traen los lunes que incluye. */
   from: string;
-  weeks: number;
+  to: string;
 }
 
 export interface PublishResult {

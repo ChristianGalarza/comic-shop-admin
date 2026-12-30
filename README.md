@@ -4,15 +4,15 @@ Panel de administración de ZonaCómic, una tienda de cómics de demostración q
 
 ## Qué se puede hacer
 
-- **Productos**: buscar, crear, editar, activar o desactivar y eliminar cómics y mercancía. Cada producto tiene una o más variantes (portadas o ejemplares usados) con su precio, stock, condición e imágenes.
-- **Catálogo**: traer de Lunar lo que cierra cada semana, elegir qué vender y agregarlo a la tienda con precio, portadas y fechas. La importación de PRH está pendiente.
+- **Productos**: en pestañas separadas, lo que hay en existencia, lo pendiente de pedir a la distribuidora y lo pedido que está por llegar. Buscar, crear, editar, activar o desactivar y eliminar cómics y mercancía. Cada producto tiene una o más variantes (portadas o ejemplares usados) con su precio, stock, condición e imágenes.
+- **Importar catálogo**: traer de Lunar lo que cierra en un rango de fechas FOC, elegir qué vender y agregarlo a la tienda con precio, portadas y fechas. La importación de PRH está pendiente.
 - **Clientes**: dar de alta a quien pide por WhatsApp, administrar las series que sigue, registrar sus pagos en efectivo o transferencia y marcarlo como de confianza para que pague al recoger.
-- **Cierres FOC** y **Compras**: ver cuántas copias pedir y quién falta por pagar, crear el pedido a la distribuidora, descargarlo en CSV y registrar lo que llega.
-- **Entregas**: la caja de cada cliente, para entregar en tienda o enviar con guía, cobrar lo apartado y avisar por WhatsApp.
-- **Preventas**: las importadas se venden sin cupo hasta su corte. En las que se crean a mano, el stock de sus variantes es el cupo.
-- **Ajustes**: tipo de cambio, redondeo, días de corte antes del FOC y descuento de pull list.
+- **Pedir a la distribuidora** y **Recibir**: ver cuántas copias pedir y quién falta por pagar, cambiar hasta cuándo reservan los clientes en cada cierre, hacer el pedido, descargarlo en CSV y registrar lo que llega.
+- **Entregar**: la caja de cada cliente, para entregar en tienda o enviar con guía, cobrar lo apartado y avisar por WhatsApp.
+- **Preventas**: las importadas se venden sin cupo hasta su fecha límite para clientes. En las que se crean a mano, el stock de sus variantes es el cupo.
+- **Ajustes**: tipo de cambio, redondeo, fecha límite para clientes en días antes del FOC y descuento de pull list.
 - **Creadores** y **Editoriales**: crear, editar y eliminar.
-- **Pedidos**: filtrar por estado, ver el detalle, marcar como enviado o entregado, cancelar con motivo y marcar como hechos los reembolsos de OXXO, efectivo y transferencia, que se devuelven a mano.
+- **Pedidos de clientes**: filtrar por estado, ver el detalle, marcar como enviado o entregado, cancelar con motivo y marcar como hechos los reembolsos de OXXO, efectivo y transferencia, que se devuelven a mano.
 
 Solo entran cuentas con rol de administrador. La API vuelve a comprobar el rol en cada petición.
 

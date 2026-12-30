@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCatalogItems, usePublishItems } from "@/app/hooks/useCatalog";
@@ -177,6 +178,17 @@ function PublishSummary({
             : `Se agregaron ${published} artículos a la tienda.`}
           {skipped.length > 0 && ` Omitidos: ${skipped.length}.`}
         </p>
+        {published > 0 && (
+          <p>
+            Tus clientes ya pueden reservarlos.{" "}
+            <Link
+              href="/?stage=TO_ORDER"
+              className="text-blue-700 underline"
+            >
+              Ver pendientes de pedir
+            </Link>
+          </p>
+        )}
         {skipped.length > 0 && (
           <ul className="mt-2 max-h-40 list-disc overflow-y-auto pl-5 text-sm">
             {skipped.map(({ id, reason }) => (

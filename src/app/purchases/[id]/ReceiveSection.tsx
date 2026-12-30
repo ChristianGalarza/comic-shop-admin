@@ -180,7 +180,7 @@ export default function ReceiveSection({
 
       {isClosing && (
         <ConfirmDialog
-          title="Cerrar pedido al proveedor"
+          title="Cerrar pedido a la distribuidora"
           confirmLabel="Cerrar pedido"
           isPending={receive.isPending}
           error={receive.error}
@@ -221,8 +221,7 @@ function Shortages({ shortages }: { shortages: Shortage[] }) {
     >
       <h2 className="text-lg font-bold">Faltantes</h2>
       <p className="mb-4 text-sm text-gray-600">
-        Lo de tus clientes vuelve a «por pedir» en su cierre FOC. Pídelo de
-        nuevo o, si ya no hay, cancela el pedido para reembolsarlo completo.
+        Lo de tus clientes vuelve a «Pendientes de pedir». Pídelo de nuevo o, si ya no hay, cancela el pedido para reembolsarlo completo.
         Anota a quién avisar: esta lista no se vuelve a mostrar.
       </p>
       <ul className="flex flex-col divide-y divide-gray-200">

@@ -161,7 +161,7 @@ function VariantSummary({
     ["Precio", formatMoney(variant.priceCents)],
     [STOCK_LABELS[mode], variant.stock],
     ["Apartado", variant.reserved],
-    ["Disponible", isOnDemand ? "Sin límite hasta el corte" : variant.available],
+    ["Disponible", isOnDemand ? "Sin cupo hasta cerrar" : variant.available],
     ["Condición", CONDITION_LABELS[variant.condition]],
     ["Grado", variant.grade],
     ["Artista de portada", variant.coverArtist?.name],

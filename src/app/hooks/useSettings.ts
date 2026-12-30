@@ -8,7 +8,7 @@ export const useUpdateSettings = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: SettingsService.update,
-    // Mueve cortes, precios sugeridos y descuentos en casi todas las pantallas.
+    // Mueve fechas límite, precios sugeridos y descuentos en casi todas las pantallas.
     onSuccess: () => queryClient.invalidateQueries(),
   });
 };

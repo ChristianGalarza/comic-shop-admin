@@ -8,7 +8,7 @@ export const STOCK_LABELS: Record<StockMode, string> = {
   EXTRAS: "Stock (solo extras)",
 };
 
-/** Sin fecha de corte, la preventa abierta no tiene efecto: se vende por cupo. */
+/** Sin fecha límite, la preventa abierta no tiene efecto: se vende por cupo. */
 export const stockMode = (
   dates: SaleDates,
   openPreorder: boolean,

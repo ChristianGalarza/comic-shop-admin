@@ -3,17 +3,30 @@ import type {
   AdminProduct,
   CreateProductBody,
   CreateVariantBody,
+  ListedProduct,
   ProductBody,
+  ProductStage,
   VariantBody,
 } from "@/types/Product";
 import { comicsAPI } from "../API";
 
 export const ProductService = {
-  getPage: async (q: string, page: number): Promise<Page<AdminProduct>> => {
-    const response = await comicsAPI.get<HttpResponse<Page<AdminProduct>>>(
+  getPage: async (
+    stage: ProductStage,
+    q: string,
+    page: number,
+  ): Promise<Page<ListedProduct>> => {
+    const response = await comicsAPI.get<HttpResponse<Page<ListedProduct>>>(
       "/admin/products",
-      { params: { q: q || undefined, page, pageSize: 24 } },
+      { params: { stage, q: q || undefined, page, pageSize: 24 } },
     );
+    return response.data.data;
+  },
+
+  countStages: async (q: string): Promise<Record<ProductStage, number>> => {
+    const response = await comicsAPI.get<
+      HttpResponse<Record<ProductStage, number>>
+    >("/admin/products/stages", { params: { q: q || undefined } });
     return response.data.data;
   },
 

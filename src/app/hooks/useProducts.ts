@@ -9,13 +9,23 @@ import { ProductService } from "@/services/products/product.service";
 import type {
   CreateVariantBody,
   ProductBody,
+  ProductStage,
   VariantBody,
 } from "@/types/Product";
 
-export const useProducts = (q: string, page: number) =>
+export const useProducts = (stage: ProductStage, q: string, page: number) =>
   useQuery({
-    queryKey: ["products", "list", { q, page }],
-    queryFn: () => ProductService.getPage(q, page),
+    queryKey: ["products", "list", stage, { q, page }],
+    queryFn: () => ProductService.getPage(stage, q, page),
+    // Al cambiar de etapa cambian las columnas: no se muestra lo de la anterior.
+    placeholderData: (previous, query) =>
+      query?.queryKey[2] === stage ? previous : undefined,
+  });
+
+export const useStageCounts = (q: string) =>
+  useQuery({
+    queryKey: ["products", "stages", { q }],
+    queryFn: () => ProductService.countStages(q),
     placeholderData: keepPreviousData,
   });
 

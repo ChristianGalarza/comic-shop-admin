@@ -34,9 +34,9 @@ export default function ProductFields({ product }: { product?: AdminProduct }) {
   const isComic = type === "COMIC";
   const optional = isComic ? "" : " (opcional)";
   const dates = [
-    ["FOC", product?.focDate && formatDay(product.focDate)],
+    ["FOC de la distribuidora", product?.focDate && formatDay(product.focDate)],
     [
-      "Corte de la preventa",
+      "Fecha límite para clientes",
       product?.preorderClosesAt && formatCutoff(product.preorderClosesAt),
     ],
     ["Llegada", product?.arrivedAt && formatDateTime(product.arrivedAt)],

@@ -87,7 +87,7 @@ export default function SubscriptionsSection({
           <p>
             Se quitarán de su pull list los números abiertos sin pagar de{" "}
             <strong>{removing.series.name}</strong>. Se conservan los pagados y
-            los que ya pasaron su corte.
+            los que ya cerraron.
           </p>
         </ConfirmDialog>
       )}
